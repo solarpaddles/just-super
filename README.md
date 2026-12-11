@@ -10,6 +10,10 @@ Page order and the cover path live in `src/book.js`.
 2. Append a chapter to `chapters` with a `label` and `pages` in reading order.
 3. `cover` is the only cover image. Replace that path to change the art on the shelf.
 
+## Site
+
+GitHub Pages publishes `main` to `https://solarpaddles.github.io/just-super/`. The Pages build sets `VITE_BASE=/just-super/`. A build without that variable keeps site-root paths, which is what the current hosted app uses.
+
 ## Scripts
 
 ```bash
