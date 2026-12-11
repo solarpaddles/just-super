@@ -9,6 +9,12 @@
 export const book = {
   title: "Just Super",
   cover: "/covers/just-super.png",
+  logo: "/brand/logo.png",
+  hero: {
+    background: "/brand/hero-background.png",
+    girls: "/brand/hero-girls.png",
+    boys: "/brand/hero-boys.png",
+  },
   chapters: [
     {
       id: "chapter-one",

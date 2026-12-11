@@ -130,16 +130,16 @@ function requestTurn(delta) {
   };
   preloadAround(next);
   render();
-  const flipper = document.querySelector(".flipper");
+  const mover = document.querySelector(".leaf, .flipper");
   const done = (event) => {
-    if (event.target !== flipper) return;
-    if (event.animationName !== "turn-forward" && event.animationName !== "turn-back") {
+    if (event.target !== mover) return;
+    if (!["flip-forward", "flip-back", "turn-forward", "turn-back"].includes(event.animationName)) {
       return;
     }
     finishAnim(token);
   };
-  flipper?.addEventListener("animationend", done);
-  state.animTimer = window.setTimeout(() => finishAnim(token), 1000);
+  mover?.addEventListener("animationend", done);
+  state.animTimer = window.setTimeout(() => finishAnim(token), 1200);
 }
 
 function setMode(mode, { explicit }) {
@@ -176,35 +176,88 @@ function openBook() {
   location.hash = "#/read";
 }
 
-function pageNodes(list, { hidden }) {
-  const slots = state.mode === "spread" ? 2 : 1;
-  const cells = [];
-  for (let i = 0; i < slots; i += 1) {
-    const page = list[i];
-    if (!page) {
-      cells.push(el("div", { class: "page page-blank", "aria-hidden": "true" }));
-      continue;
-    }
-    cells.push(
-      el("div", {
-        class: "page",
-        children: [
-          el("img", {
-            src: page.src,
-            width: "1024",
-            height: "1536",
-            alt: hidden
-              ? ""
-              : `${page.chapterLabel}, page ${page.number} of ${total}`,
-            draggable: "false",
-          }),
-        ],
-      }),
-    );
+function pageFace(page, { hidden }) {
+  if (!page) {
+    return el("div", { class: "page page-blank", "aria-hidden": "true" });
   }
   return el("div", {
-    class: slots === 2 ? "spread" : "single",
-    children: cells,
+    class: "page",
+    children: [
+      el("img", {
+        src: page.src,
+        width: "1024",
+        height: "1536",
+        alt: hidden ? "" : `${page.chapterLabel}, page ${page.number} of ${total}`,
+        draggable: "false",
+      }),
+    ],
+  });
+}
+
+function bookHalf(side, children, hasLeaf) {
+  return el("div", {
+    class: `half ${side}${hasLeaf ? " has-leaf" : ""}`,
+    children,
+  });
+}
+
+function turningPage(className, page) {
+  return el("div", {
+    class: className,
+    "aria-hidden": "true",
+    children: [pageFace(page, { hidden: true })],
+  });
+}
+
+function spreadView(left, right, hidden) {
+  return el("div", {
+    class: "open-book",
+    children: [
+      bookHalf("left", [pageFace(left, { hidden })]),
+      bookHalf("right", [pageFace(right, { hidden })]),
+    ],
+  });
+}
+
+function spreadTurn(fromPages, toPages, forward) {
+  const fromLeft = fromPages[0] || null;
+  const fromRight = fromPages[1] || null;
+  const toLeft = toPages[0] || null;
+  const toRight = toPages[1] || null;
+  if (forward) {
+    return el("div", {
+      class: "open-book",
+      children: [
+        bookHalf("left", [
+          pageFace(fromLeft, { hidden: true }),
+          turningPage("arrival forward", toLeft),
+        ], true),
+        bookHalf("right", [
+          pageFace(toRight, { hidden: true }),
+          turningPage("leaf forward", fromRight),
+        ], true),
+      ],
+    });
+  }
+  return el("div", {
+    class: "open-book",
+    children: [
+      bookHalf("left", [
+        pageFace(toLeft, { hidden: true }),
+        turningPage("leaf back", fromLeft),
+      ], true),
+      bookHalf("right", [
+        pageFace(fromRight, { hidden: true }),
+        turningPage("arrival back", toRight),
+      ], true),
+    ],
+  });
+}
+
+function singleView(page, hidden) {
+  return el("div", {
+    class: "single",
+    children: [pageFace(page, { hidden })],
   });
 }
 
@@ -212,30 +265,43 @@ function renderSheet() {
   const ratio = state.mode === "spread" ? "2060 / 1536" : "1024 / 1536";
   const aspectW = state.mode === "spread" ? "1.3411458333" : "0.6666666667";
   const sheetStyle = `aspect-ratio: ${ratio}; --aspect-w: ${aspectW}`;
+  const visible = visibleNow();
+  if (state.mode === "spread") {
+    const spread = state.anim
+      ? spreadTurn(
+          pagesAt(pages, "spread", state.anim.from),
+          pagesAt(pages, "spread", state.anim.to),
+          state.anim.direction === "forward",
+        )
+      : spreadView(visible[0], visible[1], false);
+    return el("div", {
+      class: state.anim ? "sheet is-turning" : "sheet",
+      style: sheetStyle,
+      children: [spread],
+    });
+  }
   if (!state.anim) {
     return el("div", {
       class: "sheet",
       style: sheetStyle,
-      children: [pageNodes(visibleNow(), { hidden: false })],
+      children: [singleView(visible[0], false)],
     });
   }
-  const fromPages = pagesAt(pages, state.mode, state.anim.from);
-  const toPages = pagesAt(pages, state.mode, state.anim.to);
+  const fromPages = pagesAt(pages, "single", state.anim.from);
+  const toPages = pagesAt(pages, "single", state.anim.to);
   const forward = state.anim.direction === "forward";
-  const underlayPages = forward ? toPages : fromPages;
-  const flipperPages = forward ? fromPages : toPages;
   return el("div", {
     class: "sheet is-turning",
     style: sheetStyle,
     children: [
       el("div", {
         class: "layer underlay",
-        children: [pageNodes(underlayPages, { hidden: true })],
+        children: [singleView((forward ? toPages : fromPages)[0], true)],
       }),
       el("div", {
         class: `layer flipper ${forward ? "forward" : "back"}`,
         "aria-hidden": "true",
-        children: [pageNodes(flipperPages, { hidden: true })],
+        children: [singleView((forward ? fromPages : toPages)[0], true)],
       }),
     ],
   });
@@ -246,32 +312,77 @@ function renderShelf() {
   const chapterLine =
     chapterCount === 1 ? book.chapters[0].label : `${chapterCount} chapters`;
   return el("div", {
-    class: "shelf-page",
+    class: "home",
     children: [
-      el("div", { class: "awning", "aria-hidden": "true" }),
-      el("header", {
-        class: "site-header",
+      el("section", {
+        class: "hero",
         children: [
-          el("p", { class: "eyebrow", text: "A graphic novel" }),
-          el("h1", { text: book.title }),
+          el("h1", {
+            class: "hero-logo",
+            children: [
+              el("img", {
+                src: book.logo,
+                alt: book.title,
+                width: "2172",
+                height: "724",
+              }),
+            ],
+          }),
+          el("div", {
+            class: "hero-scene",
+            children: [
+              el("img", {
+                class: "hero-bg",
+                src: book.hero.background,
+                alt: "",
+                width: "1942",
+                height: "809",
+              }),
+              el("div", {
+                class: "parallax girls",
+                children: [
+                  el("div", {
+                    class: "float",
+                    children: [
+                      el("img", {
+                        src: book.hero.girls,
+                        alt: "",
+                        width: "1944",
+                        height: "809",
+                      }),
+                    ],
+                  }),
+                ],
+              }),
+              el("div", {
+                class: "parallax boys",
+                children: [
+                  el("div", {
+                    class: "float",
+                    children: [
+                      el("img", {
+                        src: book.hero.boys,
+                        alt: "",
+                        width: "1944",
+                        height: "809",
+                      }),
+                    ],
+                  }),
+                ],
+              }),
+            ],
+          }),
         ],
       }),
-      el("div", {
-        class: "sparkles",
-        "aria-hidden": "true",
-        children: [0, 1, 2, 3, 4].map((i) => el("span", { class: `star star-${i}` })),
-      }),
-      el("main", {
-        class: "shelf-wrap",
+      el("section", {
+        class: "catalog",
         children: [
-          el("div", {
-            class: "shelf",
-            role: "list",
-            "aria-label": "Bookshelf",
+          el("h2", { text: "Novels" }),
+          el("ul", {
+            class: "novel-list",
+            "aria-label": "Novels",
             children: [
-              el("div", {
-                class: "book-slot",
-                role: "listitem",
+              el("li", {
                 children: [
                   el("button", {
                     class: "book",
@@ -304,7 +415,6 @@ function renderShelf() {
                       }),
                     ],
                   }),
-                  el("div", { class: "ledge", "aria-hidden": "true" }),
                 ],
               }),
             ],
@@ -410,7 +520,29 @@ function render() {
     document.querySelector(`[data-focus-id="${focusId}"]`)?.focus();
   }
   if (currentRoute() === "read") preloadAround(state.position);
+  else updateHero();
 }
+
+function updateHero() {
+  const hero = document.querySelector(".hero");
+  if (!hero) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const y = Math.max(0, -hero.getBoundingClientRect().top);
+  const p = Math.min(y / (hero.offsetHeight || 1), 1);
+  const bg = hero.querySelector(".hero-bg");
+  const girls = hero.querySelector(".parallax.girls");
+  const boys = hero.querySelector(".parallax.boys");
+  const logo = hero.querySelector(".hero-logo");
+  if (bg) bg.style.transform = `translate3d(0, ${y * 0.18}px, 0) scale(1.06)`;
+  if (girls) girls.style.transform = `translate3d(${-p * 36}px, ${y * 0.05}px, 0)`;
+  if (boys) boys.style.transform = `translate3d(${p * 36}px, ${y * 0.04}px, 0)`;
+  if (logo) logo.style.transform = `translate3d(0, ${y * -0.08}px, 0)`;
+}
+
+window.addEventListener("scroll", () => {
+  if (currentRoute() !== "shelf") return;
+  requestAnimationFrame(updateHero);
+}, { passive: true });
 
 let route = currentRoute();
 
