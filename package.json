@@ -1,0 +1,19 @@
+{
+  "name": "just-super",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "test": "node --test test/reader-model.test.js"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  },
+  "dependencies": {
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1"
+  }
+}
