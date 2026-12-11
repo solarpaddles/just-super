@@ -78,10 +78,7 @@ img {
 
 .hero-scene {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 76%;
+  inset: 0;
 }
 
 .hero-bg,
@@ -96,7 +93,7 @@ img {
 
 .hero-bg {
   object-fit: cover;
-  object-position: center 42%;
+  object-position: center center;
   transform: scale(1.06);
   z-index: 0;
 }
@@ -116,7 +113,7 @@ img {
 
 .parallax img {
   object-fit: cover;
-  object-position: center 42%;
+  object-position: center bottom;
 }
 
 @keyframes hero-float {
@@ -601,13 +598,15 @@ img {
   .hero-scene {
     position: relative;
     height: auto;
-    aspect-ratio: 2.4 / 1;
+    aspect-ratio: 16 / 9;
   }
 
-  .hero-bg,
-  .parallax img {
-    object-fit: cover;
+  .hero-bg {
     object-position: center center;
+  }
+
+  .parallax img {
+    object-position: center bottom;
   }
 }
 
