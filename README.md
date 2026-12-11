@@ -8,7 +8,7 @@ Page order and the cover path live in `src/book.js`.
 
 1. Put the new page images in a folder under `public/`.
 2. Append a chapter to `chapters` with a `label` and `pages` in reading order.
-3. Replace `cover` when the real cover art is ready. That field is the only cover image.
+3. `cover` is the only cover image. Replace that path to change the art on the shelf.
 
 ## Scripts
 
