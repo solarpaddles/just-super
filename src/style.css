@@ -81,17 +81,11 @@ img {
   inset: 0;
 }
 
-.hero-bg,
-.parallax,
-.parallax .float,
-.parallax img {
+.hero-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-.hero-bg {
   object-fit: cover;
   object-position: center center;
   transform: scale(1.06);
@@ -99,6 +93,8 @@ img {
 }
 
 .parallax {
+  position: absolute;
+  bottom: 0;
   z-index: 1;
   pointer-events: none;
 }
@@ -107,13 +103,24 @@ img {
   animation: hero-float 7.5s ease-in-out infinite alternate;
 }
 
+.parallax.girls {
+  left: -1%;
+  width: min(48vw, 680px);
+}
+
+.parallax.boys {
+  right: -2%;
+  width: min(62vw, 900px);
+}
+
 .parallax.boys .float {
   animation-delay: -2.4s;
 }
 
 .parallax img {
-  object-fit: cover;
-  object-position: center bottom;
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 @keyframes hero-float {
@@ -605,8 +612,14 @@ img {
     object-position: center center;
   }
 
-  .parallax img {
-    object-position: center bottom;
+  .parallax.girls {
+    left: -4%;
+    width: 54%;
+  }
+
+  .parallax.boys {
+    right: -8%;
+    width: 62%;
   }
 }
 

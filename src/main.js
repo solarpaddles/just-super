@@ -335,8 +335,8 @@ function renderShelf() {
                 class: "hero-bg",
                 src: book.hero.background,
                 alt: "",
-                width: "1942",
-                height: "809",
+                width: "1672",
+                height: "941",
               }),
               el("div", {
                 class: "parallax girls",
@@ -347,8 +347,8 @@ function renderShelf() {
                       el("img", {
                         src: book.hero.girls,
                         alt: "",
-                        width: "1944",
-                        height: "809",
+                        width: "1182",
+                        height: "1330",
                       }),
                     ],
                   }),
@@ -363,8 +363,8 @@ function renderShelf() {
                       el("img", {
                         src: book.hero.boys,
                         alt: "",
-                        width: "1944",
-                        height: "809",
+                        width: "1448",
+                        height: "1086",
                       }),
                     ],
                   }),
