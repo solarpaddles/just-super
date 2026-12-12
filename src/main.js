@@ -347,8 +347,8 @@ function renderShelf() {
                       el("img", {
                         src: book.hero.girls,
                         alt: "",
-                        width: "1182",
-                        height: "1330",
+                        width: "3840",
+                        height: "2160",
                       }),
                     ],
                   }),
@@ -363,8 +363,8 @@ function renderShelf() {
                       el("img", {
                         src: book.hero.boys,
                         alt: "",
-                        width: "1448",
-                        height: "1086",
+                        width: "3840",
+                        height: "2160",
                       }),
                     ],
                   }),
