@@ -53,8 +53,6 @@ img {
 
 .hero {
   position: relative;
-  height: 100svh;
-  min-height: 640px;
   overflow: hidden;
   background:
     radial-gradient(ellipse at 50% 0%, #ffb0c8 0%, transparent 42%),
@@ -62,7 +60,10 @@ img {
 }
 
 .hero-logo {
-  position: relative;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
   z-index: 4;
   margin: 0;
   padding: 4.5vh 0 0;
@@ -77,8 +78,9 @@ img {
 }
 
 .hero-scene {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
 }
 
 .hero-bg,
@@ -113,7 +115,7 @@ img {
 
 .parallax img {
   object-fit: cover;
-  object-position: center bottom;
+  object-position: center center;
 }
 
 @keyframes hero-float {
@@ -580,28 +582,12 @@ img {
 }
 
 @media (max-width: 800px) {
-  .hero {
-    height: auto;
-    min-height: 0;
-  }
-
   .hero-logo {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    z-index: 4;
     padding: 14px 0 0;
   }
 
   .hero-logo img {
     width: min(280px, 70vw);
-  }
-
-  .hero-scene {
-    position: relative;
-    height: auto;
-    aspect-ratio: 16 / 9;
   }
 }
 
