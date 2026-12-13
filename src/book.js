@@ -25,6 +25,14 @@ export const book = {
   },
   chapters: [
     {
+      id: "intro",
+      label: "Introduction",
+      pages: [
+        asset("intro/page-01.png"),
+        asset("intro/page-02.png"),
+      ],
+    },
+    {
       id: "chapter-one",
       label: "Chapter One",
       pages: [

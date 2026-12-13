@@ -89,6 +89,23 @@ test("status and chapter labels", () => {
   assert.equal(chapterHeading(pagesAt(pages, "spread", 0)), "Chapter One");
 });
 
+test("the title pages open the book and Chapter One follows them", () => {
+  const pages = flattenChapters({
+    chapters: [
+      { id: "intro", label: "Introduction", pages: ["title", "heroes"] },
+      { id: "chapter-one", label: "Chapter One", pages: ["c1"] },
+    ],
+  });
+  assert.deepEqual(
+    pagesAt(pages, "spread", 0).map((page) => page.src),
+    ["title", "heroes"],
+  );
+  assert.equal(pages[2].src, "c1");
+  assert.equal(pages[2].chapterLabel, "Chapter One");
+  assert.equal(chapterHeading(pagesAt(pages, "spread", 0)), "Introduction");
+  assert.equal(chapterHeading(pagesAt(pages, "single", 2)), "Chapter One");
+});
+
 test("Chapter Two follows Chapter One and the last page does not wrap", () => {
   const twoChapters = {
     chapters: [
