@@ -42,5 +42,18 @@ export const book = {
         asset("chapter-one/page-12.png"),
       ],
     },
+    {
+      id: "chapter-two",
+      label: "Chapter Two",
+      pages: [
+        asset("chapter-two/page-01.png"),
+        asset("chapter-two/page-02.png"),
+        asset("chapter-two/page-03.png"),
+        asset("chapter-two/page-04.png"),
+        asset("chapter-two/page-05.png"),
+        asset("chapter-two/page-06.png"),
+        asset("chapter-two/page-07.png"),
+      ],
+    },
   ],
 };

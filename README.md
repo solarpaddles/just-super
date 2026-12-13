@@ -1,6 +1,6 @@
 # Just Super
 
-A graphic novel reader. The shelf has one book. Open it to read Chapter One, two pages at a time or one.
+A graphic novel reader. The shelf has one book. Open it to read Chapter One, then Chapter Two, two pages at a time or one.
 
 ## Add a chapter
 

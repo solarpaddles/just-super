@@ -88,3 +88,31 @@ test("status and chapter labels", () => {
   assert.equal(pageStatus(pagesAt(pages, "single", 0), 5), "Page 1 of 5");
   assert.equal(chapterHeading(pagesAt(pages, "spread", 0)), "Chapter One");
 });
+
+test("Chapter Two follows Chapter One and the last page does not wrap", () => {
+  const twoChapters = {
+    chapters: [
+      { id: "chapter-one", label: "Chapter One", pages: ["c1a", "c1b"] },
+      { id: "chapter-two", label: "Chapter Two", pages: ["c2a", "c2b", "c2c"] },
+    ],
+  };
+  const pages = flattenChapters(twoChapters);
+  assert.equal(pages.length, 5);
+  assert.equal(pages[2].src, "c2a");
+  assert.equal(pages[2].chapterLabel, "Chapter Two");
+  assert.equal(pages[2].number, 3);
+  assert.deepEqual(
+    pagesAt(pages, "single", 2).map((page) => page.src),
+    ["c2a"],
+  );
+  assert.deepEqual(
+    pagesAt(pages, "spread", 1).map((page) => page.src),
+    ["c2a", "c2b"],
+  );
+  assert.equal(chapterHeading(pagesAt(pages, "spread", 0)), "Chapter One");
+  assert.equal(chapterHeading(pagesAt(pages, "spread", 1)), "Chapter Two");
+  const singleCount = positionCount(pages.length, "single");
+  const spreadCount = positionCount(pages.length, "spread");
+  assert.equal(stepPosition(singleCount - 1, 1, singleCount), singleCount - 1);
+  assert.equal(stepPosition(spreadCount - 1, 1, spreadCount), spreadCount - 1);
+});
