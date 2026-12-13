@@ -8,17 +8,19 @@ import {
   STORAGE_KEY,
   chapterHeading,
   clampPosition,
+  coverPage,
   flattenChapters,
   modeFromStorage,
   pageStatus,
-  pagesAt,
-  positionCount,
-  positionForMode,
+  pagesAtReader,
+  positionForModeReader,
+  readerPositionCount,
   stepPosition,
 } from "./reader-model.js";
 import "./style.css";
 
 const pages = flattenChapters(book);
+const cover = coverPage(book);
 const total = pages.length;
 const narrowQuery = window.matchMedia(NARROW_QUERY);
 
@@ -82,14 +84,19 @@ function preload(src) {
 
 function preloadAround(position) {
   for (const slot of [-1, 0, 1, 2]) {
-    for (const page of pagesAt(pages, state.mode, position + slot)) {
+    for (const page of pagesAtReader(pages, cover, state.mode, position + slot)) {
       preload(page.src);
     }
   }
 }
 
 function visibleNow() {
-  return pagesAt(pages, state.mode, state.position);
+  return pagesAtReader(pages, cover, state.mode, state.position);
+}
+
+function coverInvolved() {
+  if (state.anim) return state.anim.from === 0 || state.anim.to === 0;
+  return state.position === 0;
 }
 
 function atStart() {
@@ -97,7 +104,7 @@ function atStart() {
 }
 
 function atEnd() {
-  const count = positionCount(total, state.mode);
+  const count = readerPositionCount(total, state.mode);
   return count === 0 || state.position >= count - 1;
 }
 
@@ -118,7 +125,7 @@ function requestTurn(delta) {
     state.pending = Math.sign(delta);
     return;
   }
-  const count = positionCount(total, state.mode);
+  const count = readerPositionCount(total, state.mode);
   const next = stepPosition(state.position, delta, count);
   if (next === state.position) return;
   const token = state.animToken + 1;
@@ -159,8 +166,8 @@ function setMode(mode, { explicit }) {
     return;
   }
   const nextPosition = clampPosition(
-    positionForMode(state.mode, mode, state.position),
-    positionCount(total, mode),
+    positionForModeReader(state.mode, mode, state.position),
+    readerPositionCount(total, mode),
   );
   state.mode = mode;
   state.position = nextPosition;
@@ -180,6 +187,9 @@ function pageFace(page, { hidden }) {
   if (!page) {
     return el("div", { class: "page page-blank", "aria-hidden": "true" });
   }
+  const alt = page.isCover
+    ? `${book.title}, front cover`
+    : `${page.chapterLabel}, page ${page.number} of ${total}`;
   return el("div", {
     class: "page",
     children: [
@@ -187,7 +197,7 @@ function pageFace(page, { hidden }) {
         src: page.src,
         width: "1024",
         height: "1536",
-        alt: hidden ? "" : `${page.chapterLabel}, page ${page.number} of ${total}`,
+        alt: hidden ? "" : alt,
         draggable: "false",
       }),
     ],
@@ -262,15 +272,16 @@ function singleView(page, hidden) {
 }
 
 function renderSheet() {
-  const ratio = state.mode === "spread" ? "2060 / 1536" : "1024 / 1536";
-  const aspectW = state.mode === "spread" ? "1.3411458333" : "0.6666666667";
+  const mode = coverInvolved() ? "single" : state.mode;
+  const ratio = mode === "spread" ? "2060 / 1536" : "1024 / 1536";
+  const aspectW = mode === "spread" ? "1.3411458333" : "0.6666666667";
   const sheetStyle = `aspect-ratio: ${ratio}; --aspect-w: ${aspectW}`;
   const visible = visibleNow();
-  if (state.mode === "spread") {
+  if (mode === "spread") {
     const spread = state.anim
       ? spreadTurn(
-          pagesAt(pages, "spread", state.anim.from),
-          pagesAt(pages, "spread", state.anim.to),
+          pagesAtReader(pages, cover, "spread", state.anim.from),
+          pagesAtReader(pages, cover, "spread", state.anim.to),
           state.anim.direction === "forward",
         )
       : spreadView(visible[0], visible[1], false);
@@ -287,8 +298,8 @@ function renderSheet() {
       children: [singleView(visible[0], false)],
     });
   }
-  const fromPages = pagesAt(pages, "single", state.anim.from);
-  const toPages = pagesAt(pages, "single", state.anim.to);
+  const fromPages = pagesAtReader(pages, cover, "single", state.anim.from);
+  const toPages = pagesAtReader(pages, cover, "single", state.anim.to);
   const forward = state.anim.direction === "forward";
   return el("div", {
     class: "sheet is-turning",
@@ -434,6 +445,7 @@ function renderReader() {
     class: "reader",
     "data-mode": state.mode,
     "data-position": String(state.position),
+    "data-cover": visible[0]?.isCover ? "true" : "false",
     "data-pages": numbers,
     children: [
       el("header", {

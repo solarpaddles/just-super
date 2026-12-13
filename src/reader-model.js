@@ -18,6 +18,35 @@ export function flattenChapters(book) {
   return pages;
 }
 
+/** Front cover shown alone at reader position 0. Interior pages start at 1. */
+export function coverPage(book) {
+  if (!book?.cover) return null;
+  return {
+    src: book.cover,
+    chapterId: "cover",
+    chapterLabel: "Cover",
+    indexInChapter: 0,
+    chapterPageCount: 1,
+    number: 0,
+    isCover: true,
+  };
+}
+
+export function readerPositionCount(interiorCount, mode) {
+  return 1 + positionCount(interiorCount, mode);
+}
+
+export function pagesAtReader(pages, cover, mode, position) {
+  if (position < 0) return [];
+  if (position === 0) return cover ? [cover] : [];
+  return pagesAt(pages, mode, position - 1);
+}
+
+export function positionForModeReader(currentMode, nextMode, position) {
+  if (position <= 0) return 0;
+  return 1 + positionForMode(currentMode, nextMode, position - 1);
+}
+
 export function positionCount(pageCount, mode) {
   if (pageCount <= 0) return 0;
   return mode === "spread" ? Math.ceil(pageCount / 2) : pageCount;
@@ -62,7 +91,9 @@ export function positionForMode(currentMode, nextMode, position) {
 }
 
 export function pageStatus(visible, total) {
-  if (!visible.length || total <= 0) return "";
+  if (!visible.length) return "";
+  if (visible[0].isCover) return "Cover";
+  if (total <= 0) return "";
   const first = visible[0].number;
   const last = visible[visible.length - 1].number;
   if (first === last) return `Page ${first} of ${total}`;

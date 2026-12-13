@@ -3,12 +3,16 @@ import assert from "node:assert/strict";
 import {
   chapterHeading,
   clampPosition,
+  coverPage,
   flattenChapters,
   modeFromStorage,
   pageStatus,
   pagesAt,
+  pagesAtReader,
   positionCount,
   positionForMode,
+  positionForModeReader,
+  readerPositionCount,
   stepPosition,
 } from "../src/reader-model.js";
 
@@ -104,6 +108,44 @@ test("the title pages open the book and Chapter One follows them", () => {
   assert.equal(pages[2].chapterLabel, "Chapter One");
   assert.equal(chapterHeading(pagesAt(pages, "spread", 0)), "Introduction");
   assert.equal(chapterHeading(pagesAt(pages, "single", 2)), "Chapter One");
+});
+
+test("the reader opens on the cover, then the first interior spread", () => {
+  const withCover = {
+    cover: "/covers/just-super.png",
+    chapters: [
+      { id: "intro", label: "Introduction", pages: ["title", "heroes"] },
+      { id: "chapter-one", label: "Chapter One", pages: ["c1"] },
+    ],
+  };
+  const pages = flattenChapters(withCover);
+  const cover = coverPage(withCover);
+  assert.equal(cover.isCover, true);
+  assert.equal(cover.src, "/covers/just-super.png");
+  assert.equal(pages.length, 3);
+  assert.equal(readerPositionCount(pages.length, "spread"), 3);
+  assert.equal(readerPositionCount(pages.length, "single"), 4);
+  assert.deepEqual(
+    pagesAtReader(pages, cover, "spread", 0).map((page) => page.src),
+    ["/covers/just-super.png"],
+  );
+  assert.equal(pagesAtReader(pages, cover, "spread", 0)[0].isCover, true);
+  assert.deepEqual(
+    pagesAtReader(pages, cover, "spread", 1).map((page) => page.src),
+    ["title", "heroes"],
+  );
+  assert.deepEqual(
+    pagesAtReader(pages, cover, "single", 1).map((page) => page.src),
+    ["title"],
+  );
+  assert.equal(pageStatus(pagesAtReader(pages, cover, "spread", 0), pages.length), "Cover");
+  assert.equal(pageStatus(pagesAtReader(pages, cover, "spread", 1), pages.length), "Pages 1–2 of 3");
+  assert.equal(chapterHeading(pagesAtReader(pages, cover, "spread", 0)), "Cover");
+  assert.equal(positionForModeReader("spread", "single", 0), 0);
+  assert.equal(positionForModeReader("spread", "single", 1), 1);
+  const spreadCount = readerPositionCount(pages.length, "spread");
+  assert.equal(stepPosition(0, -1, spreadCount), 0);
+  assert.equal(stepPosition(spreadCount - 1, 1, spreadCount), spreadCount - 1);
 });
 
 test("Chapter Two follows Chapter One and the last page does not wrap", () => {
