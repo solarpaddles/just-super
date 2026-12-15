@@ -47,6 +47,7 @@ export const book = {
         asset("chapter-one/page-09.png"),
         asset("chapter-one/page-10.png"),
         asset("chapter-one/page-11.png"),
+        asset("chapter-one/page-12.png"),
       ],
     },
     {
