@@ -15,12 +15,14 @@ import {
   pagesAtReader,
   positionForModeReader,
   readerPositionCount,
+  readerPositionForThumb,
   stepPosition,
 } from "./reader-model.js";
 import "./style.css";
 
 const pages = flattenChapters(book);
 const cover = coverPage(book);
+const previewPages = cover ? [cover, ...pages] : pages;
 const total = pages.length;
 const narrowQuery = window.matchMedia(NARROW_QUERY);
 
@@ -181,6 +183,79 @@ function setMode(mode, { explicit }) {
 
 function openBook() {
   location.hash = "#/read";
+}
+
+function jumpToPage(page) {
+  if (currentRoute() !== "read") return;
+  if (state.anim) {
+    window.clearTimeout(state.animTimer);
+    state.position = state.anim.to;
+    state.animToken += 1;
+    state.anim = null;
+    state.pending = 0;
+  }
+  const next = clampPosition(
+    readerPositionForThumb(page, state.mode),
+    readerPositionCount(total, state.mode),
+  );
+  if (next === state.position) return;
+  state.position = next;
+  preloadAround(state.position);
+  render();
+}
+
+function scrollPreviewIntoView() {
+  const current = document.querySelector(".preview-thumb.is-current");
+  if (!current) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  current.scrollIntoView({
+    inline: "center",
+    block: "nearest",
+    behavior: reduce ? "auto" : "smooth",
+  });
+}
+
+function renderPreview() {
+  const active = pagesAtReader(
+    pages,
+    cover,
+    state.mode,
+    state.anim ? state.anim.to : state.position,
+  );
+  const activeSrc = new Set(active.map((page) => page.src));
+  return el("nav", {
+    class: "preview-strip",
+    "aria-label": "Page previews",
+    children: [
+      el("div", {
+        class: "preview-scroller",
+        children: previewPages.map((page, index) => {
+          const current = activeSrc.has(page.src);
+          const label = page.isCover
+            ? `${book.title}, front cover`
+            : `Page ${page.number} of ${total}`;
+          return el("button", {
+            class: current ? "preview-thumb is-current" : "preview-thumb",
+            type: "button",
+            "data-focus-id": `preview-${index}`,
+            "aria-label": current ? `${label}, current` : `Go to ${label}`,
+            "aria-current": current ? "page" : "false",
+            onclick: () => jumpToPage(page),
+            children: [
+              el("img", {
+                src: page.src,
+                alt: "",
+                width: "1024",
+                height: "1536",
+                draggable: "false",
+                loading: "lazy",
+              }),
+            ],
+          });
+        }),
+      }),
+    ],
+  });
 }
 
 function pageFace(page, { hidden }) {
@@ -518,6 +593,7 @@ function renderReader() {
           }),
         ],
       }),
+      renderPreview(),
     ],
   });
 }
@@ -531,8 +607,12 @@ function render() {
   if (focusId) {
     document.querySelector(`[data-focus-id="${focusId}"]`)?.focus();
   }
-  if (currentRoute() === "read") preloadAround(state.position);
-  else updateHero();
+  if (currentRoute() === "read") {
+    preloadAround(state.position);
+    requestAnimationFrame(scrollPreviewIntoView);
+  } else {
+    updateHero();
+  }
 }
 
 function updateHero() {

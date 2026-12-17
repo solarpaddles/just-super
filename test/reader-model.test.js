@@ -13,6 +13,7 @@ import {
   positionForMode,
   positionForModeReader,
   readerPositionCount,
+  readerPositionForThumb,
   stepPosition,
 } from "../src/reader-model.js";
 
@@ -146,6 +147,13 @@ test("the reader opens on the cover, then the first interior spread", () => {
   const spreadCount = readerPositionCount(pages.length, "spread");
   assert.equal(stepPosition(0, -1, spreadCount), 0);
   assert.equal(stepPosition(spreadCount - 1, 1, spreadCount), spreadCount - 1);
+  assert.equal(readerPositionForThumb(cover, "spread"), 0);
+  assert.equal(readerPositionForThumb(cover, "single"), 0);
+  assert.equal(readerPositionForThumb(pages[0], "single"), 1);
+  assert.equal(readerPositionForThumb(pages[1], "single"), 2);
+  assert.equal(readerPositionForThumb(pages[0], "spread"), 1);
+  assert.equal(readerPositionForThumb(pages[1], "spread"), 1);
+  assert.equal(readerPositionForThumb(pages[2], "spread"), 2);
 });
 
 test("Chapter Two follows Chapter One and the last page does not wrap", () => {

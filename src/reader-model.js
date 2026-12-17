@@ -47,6 +47,13 @@ export function positionForModeReader(currentMode, nextMode, position) {
   return 1 + positionForMode(currentMode, nextMode, position - 1);
 }
 
+/** Reader position for a cover or interior page in the current view mode. */
+export function readerPositionForThumb(page, mode) {
+  if (!page || page.isCover) return 0;
+  const index = Math.max(0, page.number - 1);
+  return mode === "single" ? 1 + index : 1 + Math.floor(index / 2);
+}
+
 export function positionCount(pageCount, mode) {
   if (pageCount <= 0) return 0;
   return mode === "spread" ? Math.ceil(pageCount / 2) : pageCount;
